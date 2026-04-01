@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>問診票 / Patient Intake Form / Formulario de Consulta</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1a4a3a;--accent:#c8a96e;--light-bg:#f8f5f0;--card-bg:#ffffff;--border:#d9d0c3;--text:#2c2c2c;--text-muted:#7a7060;--danger:#c0392b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP','Noto Sans',sans-serif;background:var(--light-bg);color:var(--text);min-height:100vh}
+.lang-bar{background:var(--primary);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.clinic-name-bar{color:var(--accent);font-size:13px;font-weight:500}
+.lang-btn{padding:5px 14px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;transition:all 0.2s}
+.lang-btn.active,.lang-btn:hover{background:var(--accent);color:var(--primary)}
+.header{background:linear-gradient(135deg,var(--primary) 0%,#2d6b55 100%);padding:40px 20px 50px;text-align:center}
+.header h1{color:#fff;font-size:22px;font-weight:700;margin-bottom:6px}
+.header-sub{color:var(--accent);font-size:13px}
+.container{max-width:680px;margin:-20px auto 40px;padding:0 16px}
+.form-card{background:var(--card-bg);border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);overflow:hidden;margin-bottom:16px}
+.section-header{background:var(--primary);padding:14px 22px;display:flex;align-items:center;gap:10px}
+.section-header h2{color:#fff;font-size:14px;font-weight:600}
+.section-body{padding:22px}
+.field-group{margin-bottom:18px}
+.field-group:last-child{margin-bottom:0}
+label.field-label{display:block;font-size:12px;font-weight:600;color:var(--text-muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px}
+.required-mark{color:var(--danger);margin-left:3px}
+input[type="text"],input[type="date"],input[type="tel"],input[type="email"],select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:15px;font-family:inherit;color:var(--text);background:#faf9f7;transition:border-color 0.2s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,169,110,0.15);background:#fff}
+textarea{resize:vertical;min-height:90px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.options-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.option-label{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:13.5px;transition:all 0.2s;background:#faf9f7}
+.option-label:hover{border-color:var(--accent);background:#fff}
+.option-label input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+.option-label:has(input:checked){border-color:var(--accent);background:#fffdf8;box-shadow:0 0 0 2px rgba(200,169,110,0.2)}
+.pain-area{background:#f0ede8;border-radius:10px;padding:16px;margin-top:6px}
+.pain-area p{font-size:12px;color:var(--text-muted);margin-bottom:10px;text-align:center}
+.pain-checkboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pain-check{display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;padding:7px 10px;border-radius:7px;border:1px solid var(--border);background:#fff;transition:all 0.15s}
+.pain-check:has(input:checked){background:#fff8ec;border-color:var(--accent);color:var(--primary);font-weight:600}
+.pain-check input{width:14px;height:14px;accent-color:var(--primary);flex-shrink:0}
+.scale-container{display:flex;align-items:center;gap:12px;margin-top:6px}
+.scale-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px}
+input[type="range"]{flex:1;height:6px;appearance:none;background:linear-gradient(to right,var(--accent),var(--primary));border-radius:3px;outline:none;border:none;padding:0;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--primary);box-shadow:0 2px 6px rgba(0,0,0,0.2);cursor:pointer}
+.scale-value{font-size:22px;font-weight:700;color:var(--primary);min-width:32px;text-align:center}
+.submit-section{padding:10px 16px 30px;text-align:center}
+.note-text{font-size:11.5px;color:var(--text-muted);margin-bottom:18px;line-height:1.6;padding:12px 16px;background:#f8f5f0;border-radius:8px;border-left:3px solid var(--accent);text-align:left}
+.submit-btn{display:inline-block;background:linear-gradient(135deg,var(--primary),#2d6b55);color:#fff;border:none;padding:16px 60px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(26,74,58,0.35);transition:all 0.2s;font-family:inherit}
+.submit-btn:hover{transform:translateY(-2px)}
+.success-msg{display:none;text-align:center;padding:30px 20px}
+.success-msg .check{font-size:52px;margin-bottom:16px}
+.success-msg h3{color:var(--primary);font-size:20px;margin-bottom:10px}
+.success-msg p{color:var(--text-muted);font-size:14px;line-height:1.6}
+.divider{height:1px;background:var(--border);margin:18px 0}
+@media(max-width:480px){.field-row{grid-template-columns:1fr}.options-grid{grid-template-columns:1fr 1fr}.pain-checkboxes{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="lang-bar">
+<span class="clinic-name-bar">東浦和駅前 整体院・鍼灸院</span>
+<div style="display:flex;gap:6px">
+<button class="lang-btn active" onclick="setLang('ja')">日本語</button>
+<button class="lang-btn" onclick="setLang('en')">English</button>
+<button class="lang-btn" onclick="setLang('es')">Español</button>
+</div>
+</div>
+<div class="header">
+<div style="font-size:36px;margin-bottom:12px">🌿</div>
+<h1 id="title">問診票</h1>
+<div class="header-sub" id="subtitle">東浦和駅前 整体院・鍼灸院</div>
+</div>
+<div class="container">
+<form id="intakeForm" onsubmit="submitForm(event)">
+<div class="form-card">
+<div class="section-header"><span>👤</span><h2 id="sec-basic">基本情報</h2></div>
+<div class="section-body">
+<div class="field-row">
+<div class="field-group"><label class="field-label" id="lbl-name"><span class="required-mark">*</span> 氏名</label><input type="text" id="inp-name" placeholder="山田 太郎" required></div>
+<div class="field-group"><label class="field-label" id="lbl-furigana">フリガナ</label><input type="text" id="inp-furigana" placeholder="ヤマダ タロウ"></div>
+</div>
+<div class="field-row">
+<div class="field-group"><label class="field-label" id="lbl-dob"><span class="required-mark">*</span> 生年月日</label><input type="date" id="inp-dob" required></div>
+<div class="field-group"><label class="field-label" id="lbl-gender"><span class="required-mark">*</span> 性別</label>
+<div class="options-grid" style="margin-top:2px">
+<label class="option-label"><input type="radio" name="gender" value="male" required><span id="gender-m">男性</span></label>
+<label class="option-label"><input type="radio" name="gender" value="female"><span id="gender-f">女性</span></label>
+<label class="option-label"><input type="radio" name="gender" value="other"><span id="gender-o">その他</span></label>
+</div></div>
+</div>
+<div class="field-row">
+<div class="field-group"><label class="field-label" id="lbl-phone"><span class="required-mark">*</span> 電話番号</label><input type="tel" id="inp-phone" placeholder="090-0000-0000" required></div>
+<div class="field-group"><label class="field-label" id="lbl-email">メールアドレス</label><input type="email" id="inp-email" placeholder="example@mail.com"></div>
+</div>
+<div class="field-group"><label class="field-label" id="lbl-addr">住所</label><input type="text" id="inp-addr" placeholder="埼玉県さいたま市南区..."></div>
+<div class="field-group"><label class="field-label" id="lbl-visit-date">来院日</label><input type="date" id="inp-visit-date"></div>
+</div>
+</div>
+<div class="form-card">
+<div class="section-header"><span>🩺</span><h2 id="sec-complaint">主訴・お悩み</h2></div>
+<div class="section-body">
+<div class="field-group"><label class="field-label" id="lbl-main-complaint"><span class="required-mark">*</span> 一番のお悩みは？</label><textarea id="inp-complaint" placeholder="例：首・肩のこりがひどく、頭痛もあります" required></textarea></div>
+<div class="field-group"><label class="field-label" id="lbl-pain-area">痛みや不調のある部位</label>
+<div class="pain-area"><p id="pain-hint">該当する部位をすべて選択してください</p>
+<div class="pain-checkboxes">
+<label class="pain-check"><input type="checkbox" name="pain_area" value="head"><span id="pa-head">頭・頭痛</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="neck"><span id="pa-neck">首・頸部</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="shoulder"><span id="pa-shoulder">肩</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="upper_back"><span id="pa-upper_back">背中（上）</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="lower_back"><span id="pa-lower_back">腰</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="hip"><span id="pa-hip">股関節</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="knee"><span id="pa-knee">膝</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="arm"><span id="pa-arm">腕・肘</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="hand"><span id="pa-hand">手・手首</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="leg"><span id="pa-leg">脚・足</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="numbness"><span id="pa-numbness">しびれ</span></label>
+<label class="pain-check"><input type="checkbox" name="pain_area" value="other"><span id="pa-other">その他</span></label>
+</div></div></div>
+<div class="field-group"><label class="field-label" id="lbl-pain-scale">痛みの強さ（0＝なし、10＝最大）</label>
+<div class="scale-container"><input type="range" min="0" max="10" value="5" id="painScale" oninput="document.getElementById('scaleVal').textContent=this.value"><div class="scale-value" id="scaleVal">5</div></div>
+<div class="scale-labels"><span id="scale-lo">痛みなし</span><span id="scale-hi">耐えられないほど痛い</span></div></div>
+<div class="field-group"><label class="field-label" id="lbl-onset">いつから？</label>
+<div class="options-grid">
+<label class="option-label"><input type="radio" name="onset" value="today"><span id="onset-today">本日</span></label>
+<label class="option-label"><input type="radio" name="onset" value="week"><span id="onset-week">1週間以内</span></label>
+<label class="option-label"><input type="radio" name="onset" value="month"><span id="onset-month">1ヶ月以内</span></label>
+<label class="option-label"><input type="radio" name="onset" value="months"><span id="onset-months">数ヶ月</span></label>
+<label class="option-label"><input type="radio" name="onset" value="year"><span id="onset-year">1年以上</span></label>
+</div></div>
+<div class="field-group"><label class="field-label" id="lbl-cause">きっかけ・原因</label><input type="text" id="inp-cause" placeholder="例：交通事故、スポーツ、デスクワーク など"></div>
+</div>
+</div>
+<div class="form-card">
+<div class="section-header"><span>📋</span><h2 id="sec-history">既往歴・治療歴</h2></div>
+<div class="section-body">
+<div class="field-group"><label class="field-label" id="lbl-past-tx">これまでに受けた治療</label>
+<div class="options-grid">
+<label class="option-label"><input type="checkbox" name="past_tx" value="hospital"><span id="tx-hospital">病院・整形外科</span></label>
+<label class="option-label"><input type="checkbox" name="past_tx" value="chiro"><span id="tx-chiro">整体・カイロ</span></label>
+<label class="option-label"><input type="checkbox" name="past_tx" value="acupuncture"><span id="tx-acupuncture">鍼灸</span></label>
+<label class="option-label"><input type="checkbox" name="past_tx" value="massage"><span id="tx-massage">マッサージ</span></label>
+<label class="option-label"><input type="checkbox" name="past_tx" value="none"><span id="tx-none">なし</span></label>
+</div></div>
+<div class="divider"></div>
+<div class="field-group"><label class="field-label" id="lbl-conditions">現在・過去の病気</label>
+<div class="options-grid">
+<label class="option-label"><input type="checkbox" name="condition" value="hypertension"><span id="cd-htn">高血圧</span></label>
+<label class="option-label"><input type="checkbox" name="condition" value="diabetes"><span id="cd-dm">糖尿病</span></label>
+<label class="option-label"><input type="checkbox" name="condition" value="heart"><span id="cd-heart">心臓病</span></label>
+<label class="option-label"><input type="checkbox" name="condition" value="cancer"><span id="cd-cancer">がん</span></label>
+<label class="option-label"><input type="checkbox" name="condition" value="osteoporosis"><span id="cd-osteo">骨粗鬆症</span></label>
+<label class="option-label"><input type="checkbox" name="condition" value="none"><span id="cd-none">なし</span></label>
+</div></div>
+<div class="field-group"><label class="field-label" id="lbl-allergy">アレルギー・服薬中の薬</label><input type="text" id="inp-allergy" placeholder="例：ロキソプロフェン服用中、金属アレルギーあり"></div>
+<div class="field-group"><label class="field-label" id="lbl-pregnant">妊娠中・授乳中</label>
+<div class="options-grid">
+<label class="option-label"><input type="radio" name="pregnant" value="no"><span id="pg-no">いいえ</span></label>
+<label class="option-label"><input type="radio" name="pregnant" value="pregnant"><span id="pg-yes">妊娠中</span></label>
+<label class="option-label"><input type="radio" name="pregnant" value="nursing"><span id="pg-nursing">授乳中</span></label>
+<label class="option-label"><input type="radio" name="pregnant" value="na"><span id="pg-na">該当なし</span></label>
+</div></div>
+</div>
+</div>
+<div class="form-card">
+<div class="section-header"><span>🏃</span><h2 id="sec-lifestyle">生活習慣</h2></div>
+<div class="section-body">
+<div class="field-group"><label class="field-label" id="lbl-job">職業・主な活動</label>
+<div class="options-grid">
+<label class="option-label"><input type="radio" name="job" value="desk"><span id="job-desk">デスクワーク</span></label>
+<label class="option-label"><input type="radio" name="job" value="standing"><span id="job-standing">立ち仕事</span></label>
+<label class="option-label"><input type="radio" name="job" value="labor"><span id="job-labor">肉体労働</span></label>
+<label class="option-label"><input type="radio" name="job" value="student"><span id="job-student">学生</span></label>
+<label class="option-label"><input type="radio" name="job" value="housework"><span id="job-housework">家事・育児</span></label>
+<label class="option-label"><input type="radio" name="job" value="other"><span id="job-other">その他</span></label>
+</div></div>
+<div class="field-group"><label class="field-label" id="lbl-sleep">睡眠の質</label>
+<div class="options-grid">
+<label class="option-label"><input type="radio" name="sleep" value="good"><span id="sl-good">良い</span></label>
+<label class="option-label"><input type="radio" name="sleep" value="fair"><span id="sl-fair">普通</span></label>
+<label class="option-label"><input type="radio" name="sleep" value="poor"><span id="sl-poor">悪い</span></label>
+</div></div>
+<div class="field-group"><label class="field-label" id="lbl-goal">施術に期待すること</label><textarea id="inp-goal" placeholder="例：痛みをとりたい、定期的にメンテナンスしたい など"></textarea></div>
+</div>
+</div>
+<div class="submit-section">
+<div class="note-text" id="note-privacy">ご記入いただいた情報は施術のためのみに使用し、第三者への提供は行いません。</div>
+<button type="submit" class="submit-btn" id="btn-submit">送信する</button>
+</div>
+<div class="success-msg" id="successMsg">
+<div class="check">✅</div>
+<h3 id="success-title">問診票を受け付けました</h3>
+<p id="success-body">スタッフがお呼びするまで、お待ちください。<br>ご来院ありがとうございます。</p>
+</div>
+</form>
+</div>
+<script>
+const today=new Date();
+document.getElementById('inp-visit-date').value=today.toISOString().split('T')[0];
+function submitForm(e){e.preventDefault();document.getElementById('intakeForm').style.display='none';document.getElementById('successMsg').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+const LANG={ja:{title:'問診票',subtitle:'東浦和駅前 整体院・鍼灸院','sec-basic':'基本情報','sec-complaint':'主訴・お悩み','sec-history':'既往歴・治療歴','sec-lifestyle':'生活習慣','lbl-name':'氏名','lbl-furigana':'フリガナ','lbl-dob':'生年月日','lbl-gender':'性別','gender-m':'男性','gender-f':'女性','gender-o':'その他','lbl-phone':'電話番号','lbl-email':'メールアドレス','lbl-addr':'住所','lbl-visit-date':'来院日','lbl-main-complaint':'一番のお悩みは？','lbl-pain-area':'痛みや不調のある部位','pain-hint':'該当する部位をすべて選択してください','pa-head':'頭・頭痛','pa-neck':'首・頸部','pa-shoulder':'肩','pa-upper_back':'背中（上）','pa-lower_back':'腰','pa-hip':'股関節','pa-knee':'膝','pa-arm':'腕・肘','pa-hand':'手・手首','pa-leg':'脚・足','pa-numbness':'しびれ','pa-other':'その他','lbl-pain-scale':'痛みの強さ（0＝なし、10＝最大）','scale-lo':'痛みなし','scale-hi':'耐えられないほど痛い','lbl-onset':'いつから？','onset-today':'本日','onset-week':'1週間以内','onset-month':'1ヶ月以内','onset-months':'数ヶ月','onset-year':'1年以上','lbl-cause':'きっかけ・原因','lbl-past-tx':'これまでに受けた治療','tx-hospital':'病院・整形外科','tx-chiro':'整体・カイロ','tx-acupuncture':'鍼灸','tx-massage':'マッサージ','tx-none':'なし','lbl-conditions':'現在・過去の病気','cd-htn':'高血圧','cd-dm':'糖尿病','cd-heart':'心臓病','cd-cancer':'がん','cd-osteo':'骨粗鬆症','cd-none':'なし','lbl-allergy':'アレルギー・服薬中の薬','lbl-pregnant':'妊娠中・授乳中','pg-no':'いいえ','pg-yes':'妊娠中','pg-nursing':'授乳中','pg-na':'該当なし','lbl-job':'職業・主な活動','job-desk':'デスクワーク','job-standing':'立ち仕事','job-labor':'肉体労働','job-student':'学生','job-housework':'家事・育児','job-other':'その他','lbl-sleep':'睡眠の質','sl-good':'良い','sl-fair':'普通','sl-poor':'悪い','lbl-goal':'施術に期待すること','note-privacy':'ご記入いただいた情報は施術のためのみに使用し、第三者への提供は行いません。','btn-submit':'送信する','success-title':'問診票を受け付けました','success-body':'スタッフがお呼びするまで、お待ちください。<br>ご来院ありがとうございます。'},
+en:{title:'Patient Intake Form',subtitle:'Higashi-Urawa Station — Seitai & Acupuncture Clinic','sec-basic':'Basic Information','sec-complaint':'Chief Complaint','sec-history':'Medical History','sec-lifestyle':'Lifestyle','lbl-name':'Full Name','lbl-furigana':'Name (Phonetic)','lbl-dob':'Date of Birth','lbl-gender':'Gender','gender-m':'Male','gender-f':'Female','gender-o':'Other','lbl-phone':'Phone Number','lbl-email':'Email Address','lbl-addr':'Address','lbl-visit-date':'Visit Date','lbl-main-complaint':'What is your main concern today?','lbl-pain-area':'Areas of pain or discomfort','pain-hint':'Please select all relevant areas','pa-head':'Head / Headache','pa-neck':'Neck','pa-shoulder':'Shoulder','pa-upper_back':'Upper Back','pa-lower_back':'Lower Back','pa-hip':'Hip','pa-knee':'Knee','pa-arm':'Arm / Elbow','pa-hand':'Hand / Wrist','pa-leg':'Leg / Foot','pa-numbness':'Numbness','pa-other':'Other','lbl-pain-scale':'Pain intensity (0=none, 10=worst)','scale-lo':'No pain','scale-hi':'Worst imaginable','lbl-onset':'How long have you had this?','onset-today':'Today','onset-week':'Within 1 week','onset-month':'Within 1 month','onset-months':'Several months','onset-year':'Over 1 year','lbl-cause':'Cause or trigger','lbl-past-tx':'Previous treatments received','tx-hospital':'Hospital / Orthopedics','tx-chiro':'Chiropractic / Seitai','tx-acupuncture':'Acupuncture','tx-massage':'Massage','tx-none':'None','lbl-conditions':'Current or past medical conditions','cd-htn':'High Blood Pressure','cd-dm':'Diabetes','cd-heart':'Heart Disease','cd-cancer':'Cancer','cd-osteo':'Osteoporosis','cd-none':'None','lbl-allergy':'Allergies or current medications','lbl-pregnant':'Pregnant or breastfeeding?','pg-no':'No','pg-yes':'Pregnant','pg-nursing':'Breastfeeding','pg-na':'Not applicable','lbl-job':'Occupation','job-desk':'Desk / Office','job-standing':'Standing work','job-labor':'Physical labor','job-student':'Student','job-housework':'Homemaker','job-other':'Other','lbl-sleep':'Sleep quality','sl-good':'Good','sl-fair':'Fair','sl-poor':'Poor','lbl-goal':'What do you hope to achieve?','note-privacy':'Information provided will be used solely for treatment purposes and will not be shared with third parties.','btn-submit':'Submit','success-title':'Form Submitted','success-body':'Please wait until a staff member calls your name.<br>Thank you for visiting us.'},
+es:{title:'Formulario de Consulta',subtitle:'Clínica Seitai y Acupuntura — Est. Higashi-Urawa','sec-basic':'Información Personal','sec-complaint':'Motivo de Consulta','sec-history':'Historial Médico','sec-lifestyle':'Estilo de Vida','lbl-name':'Nombre completo','lbl-furigana':'Nombre (fonético)','lbl-dob':'Fecha de nacimiento','lbl-gender':'Género','gender-m':'Masculino','gender-f':'Femenino','gender-o':'Otro','lbl-phone':'Teléfono','lbl-email':'Correo electrónico','lbl-addr':'Dirección','lbl-visit-date':'Fecha de visita','lbl-main-complaint':'¿Cuál es su principal molestia?','lbl-pain-area':'Zonas de dolor o molestia','pain-hint':'Seleccione todas las zonas afectadas','pa-head':'Cabeza / Cefalea','pa-neck':'Cuello','pa-shoulder':'Hombro','pa-upper_back':'Espalda alta','pa-lower_back':'Zona lumbar','pa-hip':'Cadera','pa-knee':'Rodilla','pa-arm':'Brazo / Codo','pa-hand':'Mano / Muñeca','pa-leg':'Pierna / Pie','pa-numbness':'Entumecimiento','pa-other':'Otro','lbl-pain-scale':'Intensidad del dolor (0=ninguno, 10=máximo)','scale-lo':'Sin dolor','scale-hi':'Dolor insoportable','lbl-onset':'¿Desde cuándo?','onset-today':'Hoy','onset-week':'Menos de 1 semana','onset-month':'Menos de 1 mes','onset-months':'Varios meses','onset-year':'Más de 1 año','lbl-cause':'Causa o desencadenante','lbl-past-tx':'Tratamientos anteriores','tx-hospital':'Hospital / Traumatología','tx-chiro':'Quiropráctica / Seitai','tx-acupuncture':'Acupuntura','tx-massage':'Masaje','tx-none':'Ninguno','lbl-conditions':'Enfermedades actuales o pasadas','cd-htn':'Hipertensión','cd-dm':'Diabetes','cd-heart':'Enfermedad cardíaca','cd-cancer':'Cáncer','cd-osteo':'Osteoporosis','cd-none':'Ninguna','lbl-allergy':'Alergias o medicamentos actuales','lbl-pregnant':'¿Embarazada o en lactancia?','pg-no':'No','pg-yes':'Embarazada','pg-nursing':'Lactancia','pg-na':'No aplica','lbl-job':'Ocupación','job-desk':'Oficina / Escritorio','job-standing':'Trabajo de pie','job-labor':'Trabajo físico','job-student':'Estudiante','job-housework':'Hogar / Crianza','job-other':'Otro','lbl-sleep':'Calidad del sueño','sl-good':'Buena','sl-fair':'Regular','sl-poor':'Mala','lbl-goal':'¿Qué espera lograr?','note-privacy':'La información proporcionada se utilizará únicamente para fines de tratamiento y no será compartida con terceros.','btn-submit':'Enviar formulario','success-title':'Formulario recibido','success-body':'Por favor espere a que el personal lo llame.<br>Gracias por su visita.'}};
+function setLang(lang){const t=LANG[lang];document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));document.querySelector('.lang-btn[onclick="setLang(\''+lang+'\')"]').classList.add('active');for(const[id,text]of Object.entries(t)){const el=document.getElementById(id);if(!el)continue;if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.placeholder=text;}else if(id==='success-body'){el.innerHTML=text;}else{el.textContent=text;}}}
+</script>
+</body>
+</html>
